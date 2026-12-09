@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { cookies } from "next/headers"
 import matter from "gray-matter"
 import ReactMarkdown from "react-markdown"
-import { Zap, ArrowLeft, Lock } from "lucide-react"
-import { COOKIE_NAME, githubFile, validToken } from "@/lib/receipts-gate"
+import { Zap, ArrowLeft } from "lucide-react"
+import { githubFile } from "@/lib/receipts-source"
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Private preview — Atodev",
-  robots: { index: false, follow: false },
+  title: "Cryptographic Receipts That Follow Your Money — Atodev",
   icons: { icon: "/favicon.svg" },
 }
 
@@ -39,43 +37,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default async function ReceiptsPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
-  const { e } = await searchParams
-  const token = (await cookies()).get(COOKIE_NAME)?.value
-
-  if (!validToken(token)) {
-    return (
-      <Shell>
-        <div className="mx-auto max-w-sm rounded-xl border border-border bg-card p-6">
-          <div className="mb-4 flex items-center gap-2 text-foreground">
-            <Lock className="h-4 w-4 text-primary" />
-            <h1 className="text-lg font-semibold">Private preview</h1>
-          </div>
-          <p className="mb-4 text-sm text-muted-foreground">Enter the 8-letter access code you were given.</p>
-          <form method="POST" action="/api/receipts/unlock" className="flex flex-col gap-3">
-            <input
-              name="code"
-              required
-              minLength={8}
-              maxLength={8}
-              pattern="[A-Za-z]{8}"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="8 letters"
-              className="rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tracking-widest text-foreground"
-            />
-            <button type="submit" className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
-              Open
-            </button>
-          </form>
-          {e === "1" && <p className="mt-3 text-xs text-red-400">That code was not right.</p>}
-          {e === "wait" && <p className="mt-3 text-xs text-red-400">Too many attempts. Try again later.</p>}
-        </div>
-      </Shell>
-    )
-  }
-
+export default async function ReceiptsPage() {
   const upstream = await githubFile("post.md")
   if (!upstream.ok) {
     return (

@@ -13,8 +13,8 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  // Locked posts are served by their own gated route, not this template.
-  return getAllPosts().filter((p) => !p.locked).map((p) => ({ slug: p.slug }))
+  // Locked posts, and "receipts" (which has its own route), are not served by this template.
+  return getAllPosts().filter((p) => !p.locked && p.slug !== "receipts").map((p) => ({ slug: p.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

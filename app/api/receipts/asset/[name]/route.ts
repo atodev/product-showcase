@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { COOKIE_NAME, githubFile, validToken } from "@/lib/receipts-gate"
+import { githubFile } from "@/lib/receipts-source"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -26,7 +26,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ name
   const { name } = await params
   const type = ASSETS[name]
   if (!type) return new NextResponse("Not found", { status: 404 })
-  if (!validToken(req.cookies.get(COOKIE_NAME)?.value)) return new NextResponse("Forbidden", { status: 403 })
 
   let buf = cache.get(name)
   if (!buf) {
@@ -39,8 +38,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ name
   const headers: Record<string, string> = {
     "Content-Type": type,
     "Accept-Ranges": "bytes",
-    "Cache-Control": "private, no-store",
-    "X-Robots-Tag": "noindex",
+    "Cache-Control": "public, max-age=3600",
   }
 
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") ?? "")
